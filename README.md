@@ -38,11 +38,11 @@ O projeto já vem com dados de demonstração prontos:
 
 ### Usuários (5)
 
-- Admin DECEA (admin@sarpas.fab.mil.br)
-- Operador FAB (operador@sarpas.fab.mil.br)
-- Analista Técnico (analista@sarpas.fab.mil.br)
-- João Silva (joao.silva@sarpas.fab.mil.br)
-- Maria Santos (maria.santos@sarpas.fab.mil.br)
+- Admin (admin@flyquest.com)
+- Operador (operador@flyquest.com)
+- Analista Técnico (analista@flyquest.com)
+- João Silva (joao.silva@flyquest.com)
+- Maria Santos (maria.santos@flyquest.com)
 
 **Senha padrão**: `password`
 
@@ -118,23 +118,16 @@ Distribuídos entre os status:
 
 ## 🚀 Deploy GitHub
 
-### Criar repositório no GitHub
+### Repositório
 
-1. Acesse https://github.com/new
-2. Nome: `fly-quest`
-3. Descrição: "Sistema de Gestão de Pareceres Aeronáuticos - Laravel + Vue.js"
-4. Público ou Privado (sua escolha)
-5. **NÃO** marque "Add README" (já temos)
+**GitHub**: https://github.com/juliocsilvestre/fly-quest-system
 
-### Enviar código
+### Clonar projeto
 
 ```bash
-cd fly-quest
-git add .
-git commit -m "Initial commit - FlyQuest v1.0"
-git branch -M main
-git remote add origin https://github.com/juliocsilvestre/fly-quest.git
-git push -u origin main
+git clone https://github.com/juliocsilvestre/fly-quest-system.git
+cd fly-quest-system
+php -S localhost:8002 -t public
 ```
 
 ## 👨‍💻 Autor
