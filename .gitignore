@@ -1,0 +1,20 @@
+# Database
+database/sarpas.db
+
+# PHP
+*.log
+.phpunit.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env.local
+.env.*.local
