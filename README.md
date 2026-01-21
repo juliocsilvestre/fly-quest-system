@@ -1,138 +1,271 @@
-# FlyQuest - Laravel + Vue.js + API REST
+# 🛩️ FlyQuest - Sistema de Gestão Aeronáutica
 
-Sistema de Gestão de Pareceres Aeronáuticos com backend Laravel-inspired e frontend Vue.js com CRUD completo
+Sistema moderno de gestão de pareceres aeronáuticos com visualização de áreas em mapa interativo.
 
-## 🔧 Stack Tecnológica
+## ✨ Stack Tecnológica
 
-- **Backend**: PHP 8.2+ com padrão Laravel (Routes, Controllers, Models)
-- **Frontend**: Vue.js 3 (CDN - sem build necessário)
-- **API**: RESTful API completa com CORS
-- **Banco**: SQLite local
-- **Maps**: Leaflet.js
-- **UI**: Bootstrap 5
+### Backend
 
-## 🚀 Como Rodar
+- **Laravel Lumen 10** - Micro-framework PHP
+- **Docker** - Containerização
+- **Nginx + PHP-FPM** - Web server
+- **SQLite** - Banco de dados
 
-### 1. Iniciar servidor
+### Frontend
+
+- **Vue 3.4** - Framework progressivo
+- **Vite 5** - Build tool moderno
+- **Pinia** - State management
+- **Leaflet.js** - Mapas interativos
+- **Sass** - CSS preprocessor
+
+## 🚀 Quick Start
+
+### Pré-requisitos
+
+- Docker & Docker Compose
+- Node.js 18+
+
+### Instalação Completa (1 Comando)
+
+**Windows PowerShell:**
+
+```powershell
+.\setup.bat
+```
+
+> **Nota**: No PowerShell, o `.\` é obrigatório para executar scripts locais
+
+**Linux/Mac:**
 
 ```bash
-cd fly-quest
-php -S localhost:8002 -t public
+chmod +x setup.sh
+./setup.sh
 ```
 
-### 2. Acessar
+O script instala e inicia **automaticamente**:
 
+- ✅ Backend (Lumen + Docker)
+- ✅ Frontend (Vue 3 + Vite)
+- ✅ Banco de dados com dados iniciais
+
+### Acesso
+
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8080/api
+
+### Gerenciar
+
+**Iniciar:**
+
+```powershell
+.\start.bat      # Windows PowerShell
+./start.sh       # Linux/Mac
 ```
-http://localhost:8002
+
+**Parar:**
+
+```powershell
+.\stop.bat       # Windows PowerShell
+./stop.sh        # Linux/Mac
 ```
 
-### 3. Login
+## 📦 Sem Docker (Desenvolvimento Local)
 
-Use **qualquer email e senha** (sistema demo sem validação real)
+Se preferir rodar sem Docker:
 
-**Sugestão**: admin@flyquest.com / password
+```bash
+# Instalar dependências
+composer install
 
-## 📊 Dados Iniciais Incluídos
+# Copiar arquivo de ambiente
+cp .env.example .env
 
-O projeto já vem com dados de demonstração prontos:
+# Criar banco de dados
+touch database/sarpas.db
 
-### Usuários (5)
+# Executar migrações
+php artisan migrate --seed
 
-- Admin (admin@flyquest.com)
-- Operador (operador@flyquest.com)
-- Analista Técnico (analista@flyquest.com)
-- João Silva (joao.silva@flyquest.com)
-- Maria Santos (maria.santos@flyquest.com)
+# Iniciar servidor
+php -S localhost:8000 -t public
+```
 
-**Senha padrão**: `password`
+## 🗄️ Migrações de Banco de Dados
 
-### Áreas Aeronáuticas (7)
+O sistema utiliza migrations do Laravel para gerenciar o schema do banco:
 
-- Zona Restrita A1
-- Zona de Segurança B2
-- TMA Fortaleza
-- CTR Pinto Martins
-- Zona Proibida P1
-- Zona Restrita R2
-- TMA Recife
+```bash
+# Executar migrações
+php artisan migrate
 
-### Pareceres (18)
+# Reverter última migração
+php artisan migrate:rollback
 
-Distribuídos entre os status:
+# Resetar banco e executar novamente
+php artisan migrate:fresh
 
-- ✅ **Aprovados**: Torres, edifícios, hospitais
-- 🔄 **Em Análise**: Shopping centers, parques eólicos
-- ⏳ **Pendentes**: Condomínios, hotéis
-- ❌ **Rejeitados**: Construções que excedem limites
+# Com dados de teste
+php artisan migrate:fresh --seed
+```
 
-## ✨ Funcionalidades Implementadas
+### Estrutura das Tabelas
 
-### Dashboard
+**users**
 
-- ✅ Estatísticas em tempo real
-- ✅ Total de pareceres
-- ✅ Status (Pendentes, Aprovados, Rejeitados, Em Análise)
+- id, nome, email, password, perfil, timestamps
 
-### Pareceres - CRUD Completo
+**areas**
 
-- ✅ **CREATE**: Novo parecer com formulário completo
-- ✅ **READ**: Listagem com tabela e filtros
-- ✅ **UPDATE**: Edição inline com formulário
-- ✅ **DELETE**: Remoção com confirmação
+- id, nome, tipo, geojson, cor_exibicao, descricao, timestamps
 
-### Áreas - CRUD Completo
+**pareceres**
 
-- ✅ **CREATE**: Nova área com GeoJSON
-- ✅ **READ**: Listagem todas as áreas
-- ✅ **UPDATE**: Edição de área
-- ✅ **DELETE**: Remoção de área
+- id, user_id, area_id, titulo, descricao, status, latitude, longitude, observacoes, timestamps
 
-### Mapa Interativo
-
-- ✅ Visualização de áreas (polígonos GeoJSON)
-- ✅ Marcadores de pareceres
-- ✅ Popups com informações
-
-## API Endpoints
-
-### Autenticação
-
-- POST /api/login
-- POST /api/logout
-
-### Pareceres
-
-- GET /api/pareceres - Listar todos
-- POST /api/pareceres - Criar novo
-- GET /api/pareceres/{id} - Ver detalhes
-- PUT /api/pareceres/{id} - Editar
-- DELETE /api/pareceres/{id} - Deletar
+## 📡 API Endpoints
 
 ### Áreas
 
-- GET /api/areas - Listar todas
-- POST /api/areas - Criar nova
-- GET /api/areas/{id} - Ver detalhes
-- PUT /api/areas/{id} - Editar
-- DELETE /api/areas/{id} - Deletar
-
-## 🚀 Deploy GitHub
-
-### Repositório
-
-**GitHub**: https://github.com/juliocsilvestre/fly-quest-system
-
-### Clonar projeto
-
-```bash
-git clone https://github.com/juliocsilvestre/fly-quest-system.git
-cd fly-quest-system
-php -S localhost:8002 -t public
+```
+GET    /api/areas          - Listar todas as áreas
+POST   /api/areas          - Criar nova área
+GET    /api/areas/{id}     - Buscar área específica
+PUT    /api/areas/{id}     - Atualizar área
+DELETE /api/areas/{id}     - Deletar área
 ```
 
-## 👨‍💻 Autor
+### Pareceres
 
-**Julio Silvestre**
+```
+GET    /api/pareceres          - Listar todos os pareceres
+POST   /api/pareceres          - Criar novo parecer
+GET    /api/pareceres/{id}     - Buscar parecer específico
+PUT    /api/pareceres/{id}     - Atualizar parecer
+DELETE /api/pareceres/{id}     - Deletar parecer
+```
 
-- GitHub: [@juliocsilvestre](https://github.com/juliocsilvestre)
-- Email: jcss.silvestre@gmail.com
+## 🗺️ Funcionalidades do Mapa
+
+- **Visualização de Áreas**: Todas as áreas cadastradas são exibidas com cores personalizadas
+- **Controle de Camadas**: Ative/desative camadas individualmente
+- **Desenho de Áreas**: Ferramenta para desenhar polígonos, retângulos e círculos
+- **Marcadores de Pareceres**: Visualize pareceres com latitude/longitude
+- **Popup Informativo**: Clique nas áreas para ver detalhes
+- **Base Maps**: Alterne entre OpenStreetMap e imagens de satélite
+
+## 🎨 Interface
+
+### Desktop
+
+- Barra superior fixa com ações rápidas
+- Controles flutuantes sobre o mapa
+- Modais centralizados para cadastros
+
+### Mobile
+
+- Design otimizado touch-first
+- Menu inferior com ícones
+- Controles adaptados para telas pequenas
+- Gestos intuitivos no mapa
+
+## 🔧 Estrutura do Projeto
+
+```
+fly-quest-system/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/      # Controladores da API
+│   │   └── Middleware/        # Middlewares (CORS, Auth)
+│   └── Models/                # Models Eloquent
+├── bootstrap/                 # Inicialização do Lumen
+├── config/                    # Configurações
+├── database/
+│   ├── migrations/            # Migrações do banco
+│   └── sarpas.db             # Banco SQLite
+├── docker/
+│   ├── nginx/                 # Configuração Nginx
+│   └── supervisor/            # Configuração Supervisor
+├── public/
+│   └── index.php             # Entry point
+├── resources/
+│   └── views/                # Views Blade
+├── routes/
+│   ├── api.php               # Rotas API
+│   └── web.php               # Rotas Web
+├── docker-compose.yml        # Orquestração Docker
+├── Dockerfile                # Imagem Docker
+└── composer.json             # Dependências PHP
+```
+
+## 🛠️ Tecnologias Utilizadas
+
+### Backend
+
+- **PHP 8.2**: Linguagem base
+- **Laravel Lumen 10**: Framework micro
+- **Eloquent ORM**: Gerenciamento de dados
+- **SQLite**: Banco de dados
+
+### Frontend
+
+- **HTML5/CSS3**: Estrutura e estilo
+- **JavaScript ES6+**: Lógica da aplicação
+- **Leaflet.js 1.9.4**: Biblioteca de mapas
+- **Leaflet Draw**: Ferramentas de desenho
+- **Font Awesome 6**: Ícones
+
+### DevOps
+
+- **Docker**: Containerização
+- **Nginx**: Servidor web
+- **PHP-FPM**: Processador PHP
+- **Supervisor**: Gerenciador de processos
+
+## 📱 Mobile First
+
+O sistema foi desenvolvido com foco em dispositivos móveis:
+
+- Layout responsivo com breakpoints otimizados
+- Touch gestures no mapa
+- Menu inferior para fácil acesso
+- Modais adaptados para telas pequenas
+- Otimização de performance para conexões lentas
+
+## 🔐 Segurança
+
+- CORS configurado
+- Validação de dados no backend
+- Prepared statements (proteção SQL injection)
+- Headers de segurança no Nginx
+
+## 📈 Performance
+
+- Assets estáticos com cache de 1 ano
+- Compressão gzip habilitada
+- Lazy loading de camadas
+- Otimização de queries do banco
+
+## 🤝 Contribuindo
+
+1. Fork o projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
+
+## 📄 Licença
+
+Este projeto é proprietário da FlyQuest.
+
+## 👥 Equipe
+
+Desenvolvido com ❤️ pela equipe FlyQuest
+
+## 📞 Suporte
+
+Para suporte, envie um email para suporte@flyquest.com
+
+---
+
+**FlyQuest** - Transformando a gestão aeronáutica 🚀
