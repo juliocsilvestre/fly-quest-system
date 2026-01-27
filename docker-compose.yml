@@ -25,6 +25,7 @@ services:
   frontend:
     image: node:18-alpine
     container_name: flyquest-frontend
+    restart: unless-stopped
     working_dir: /app
     ports:
       - "3000:3000"

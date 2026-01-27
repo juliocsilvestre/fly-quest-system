@@ -97,8 +97,9 @@
             <h4>Bem-vindo!</h4>
             <p>
               Para começar, clique em <strong>"Nova Área"</strong> acima, depois
-              use as ferramentas de desenho no mapa para definir a geometria da
-              área.
+              use a barra de ferramentas de desenho no canto superior esquerdo
+              do mapa (ícones de polígono, retângulo e círculo) para definir a
+              geometria da área.
             </p>
           </div>
           <div class="layer-group" v-if="loading">
@@ -195,101 +196,42 @@
       <main class="map-container">
         <div id="map" ref="mapElement"></div>
 
-        <!-- Floating Controls -->
+        <!-- Floating Map Controls -->
         <div class="floating-controls">
-          <div class="control-card">
-            <div class="control-header">
-              <svg
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M4 8h16M8 4v16" />
-              </svg>
-              <span>Ferramentas</span>
-            </div>
-            <div class="control-tools">
-              <button
-                class="tool-btn"
-                @click="enableDrawPolygon"
-                title="Desenhar Polígono"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M4 4l6 4 6-2 6 6-6 4-6-2-6 2V4z" />
-                </svg>
-              </button>
-              <button
-                class="tool-btn"
-                @click="enableDrawRectangle"
-                title="Desenhar Retângulo"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <rect x="4" y="4" width="12" height="12" rx="2" />
-                </svg>
-              </button>
-              <button
-                class="tool-btn"
-                @click="enableDrawCircle"
-                title="Desenhar Círculo"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <circle cx="10" cy="10" r="6" />
-                </svg>
-              </button>
-              <button
-                class="tool-btn"
-                :class="{ 'tool-btn-active': elevationMode }"
-                @click="toggleElevationMode"
-                title="Consultar Elevação do Terreno"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M4 16l4-8 4 4 4-12 4 8" />
-                  <path d="M4 16h16" />
-                </svg>
-              </button>
-              <button
-                class="tool-btn tool-btn-danger"
-                @click="clearDrawing"
-                title="Limpar Desenho"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M4 4l12 12M16 4L4 16" />
-                </svg>
-              </button>
-            </div>
-          </div>
+          <button
+            class="floating-btn"
+            :class="{ active: elevationMode }"
+            @click="toggleElevationMode"
+            title="Consultar Elevação do Terreno"
+          >
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M4 16l4-8 4 4 4-12 4 8" />
+              <path d="M4 16h16" />
+            </svg>
+          </button>
+          <button
+            class="floating-btn floating-btn-danger"
+            @click="clearDrawing"
+            title="Limpar Desenho"
+          >
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M3 6h18M8 6V4a1 1 0 011-1h4a1 1 0 011 1v2m3 0v12a2 2 0 01-2 2H8a2 2 0 01-2-2V6"
+              />
+            </svg>
+          </button>
         </div>
       </main>
     </div>
@@ -340,7 +282,21 @@
 
                 <div class="form-group">
                   <label>Cor de Exibição</label>
-                  <input v-model="areaForm.cor_exibicao" type="color" />
+                  <div class="color-picker-wrapper">
+                    <input
+                      v-model="areaForm.cor_exibicao"
+                      type="color"
+                      class="color-input"
+                    />
+                    <div
+                      class="color-preview"
+                      :style="{ backgroundColor: areaForm.cor_exibicao }"
+                    >
+                      <span class="color-value">{{
+                        areaForm.cor_exibicao
+                      }}</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -486,6 +442,26 @@ onMounted(async () => {
   });
 });
 
+// Watch para atualizar cor do desenho em tempo real
+watch(
+  () => areaForm.value.cor_exibicao,
+  (newColor) => {
+    if (drawnItems.value && drawnItems.value.getLayers().length > 0) {
+      drawnItems.value.eachLayer((layer) => {
+        if (layer.setStyle) {
+          layer.setStyle({
+            color: newColor,
+            fillColor: newColor,
+            weight: 3,
+            fillOpacity: 0.4,
+            opacity: 1,
+          });
+        }
+      });
+    }
+  },
+);
+
 function initMap() {
   map.value = L.map(mapElement.value).setView([-3.7437, -38.4783], 11);
 
@@ -515,29 +491,35 @@ function initMap() {
     draw: {
       polygon: {
         allowIntersection: false,
-        showArea: true,
+        showArea: false,
         drawError: {
           color: "#e74c3c",
           message: "<strong>Erro:</strong> As bordas não podem se cruzar!",
         },
         shapeOptions: {
-          color: "#6366f1",
-          weight: 2,
-          fillOpacity: 0.3,
+          color: "#FF0000",
+          weight: 3,
+          fillColor: "#FF0000",
+          fillOpacity: 0.4,
+          opacity: 1,
         },
       },
       rectangle: {
         shapeOptions: {
-          color: "#6366f1",
-          weight: 2,
-          fillOpacity: 0.3,
+          color: "#FF0000",
+          weight: 3,
+          fillColor: "#FF0000",
+          fillOpacity: 0.4,
+          opacity: 1,
         },
       },
       circle: {
         shapeOptions: {
-          color: "#6366f1",
-          weight: 2,
-          fillOpacity: 0.3,
+          color: "#FF0000",
+          weight: 3,
+          fillColor: "#FF0000",
+          fillOpacity: 0.4,
+          opacity: 1,
         },
       },
       marker: false,
@@ -549,18 +531,89 @@ function initMap() {
   map.value.addControl(drawControl.value);
 
   map.value.on("draw:created", (e) => {
-    const layer = e.layer;
+    try {
+      const layer = e.layer;
+      const color = areaForm.value.cor_exibicao || "#FF0000";
 
-    // Limpar desenhos anteriores
-    drawnItems.value.clearLayers();
+      // Limpar desenhos anteriores
+      drawnItems.value.clearLayers();
 
-    // Adicionar novo desenho
-    drawnItems.value.addLayer(layer);
-    areaForm.value.geojson = layer.toGeoJSON();
+      // Aplicar estilo dependendo do tipo de layer
+      if (layer instanceof L.Circle) {
+        layer.setStyle({
+          color: color,
+          weight: 3,
+          fillColor: color,
+          fillOpacity: 0.4,
+          opacity: 1,
+        });
+      } else if (layer instanceof L.Polygon || layer instanceof L.Rectangle) {
+        layer.setStyle({
+          color: color,
+          weight: 3,
+          fillColor: color,
+          fillOpacity: 0.4,
+          opacity: 1,
+        });
+      } else if (layer.setStyle) {
+        layer.setStyle({
+          color: color,
+          weight: 3,
+          fillColor: color,
+          fillOpacity: 0.4,
+          opacity: 1,
+        });
+      }
 
-    toast.info("Área desenhada! Preencha os detalhes e salve.", {
-      timeout: 3000,
-    });
+      // Adicionar novo desenho
+      drawnItems.value.addLayer(layer);
+
+      // Converter para GeoJSON - círculos precisam ser convertidos para polígonos
+      let geojson;
+      if (layer instanceof L.Circle) {
+        // Círculos não são suportados por GeoJSON padrão
+        // Converter para polígono com 64 pontos
+        const center = layer.getLatLng();
+        const radius = layer.getRadius();
+        const points = [];
+        const numPoints = 64;
+
+        for (let i = 0; i < numPoints; i++) {
+          const angle = (i / numPoints) * 2 * Math.PI;
+          const lat = center.lat + (radius / 111320) * Math.cos(angle);
+          const lng =
+            center.lng +
+            (radius / (111320 * Math.cos((center.lat * Math.PI) / 180))) *
+              Math.sin(angle);
+          points.push([lng, lat]);
+        }
+        points.push(points[0]); // Fechar o polígono
+
+        geojson = {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "Polygon",
+            coordinates: [points],
+          },
+        };
+      } else {
+        geojson = layer.toGeoJSON();
+      }
+
+      // Salvar como string JSON para o backend
+      areaForm.value.geojson = JSON.stringify(geojson);
+
+      // Abrir modal automaticamente
+      showCreateAreaModal.value = true;
+
+      toast.success("✅ Área desenhada! Preencha os detalhes.", {
+        timeout: 3000,
+      });
+    } catch (error) {
+      console.error("Erro ao processar desenho:", error);
+      toast.error("Erro ao processar desenho. Tente novamente.");
+    }
   });
 
   map.value.on("draw:drawstart", () => {
@@ -578,6 +631,17 @@ function initMap() {
   map.value.on("draw:deleted", () => {
     areaForm.value.geojson = null;
   });
+
+  // Handler para quando parar o desenho
+  map.value.on("draw:drawstop", () => {
+    map.value.getContainer().style.cursor = "";
+  });
+
+  map.value.on("draw:canceled", () => {
+    drawnItems.value.clearLayers();
+    areaForm.value.geojson = null;
+    toast.info("Desenho cancelado");
+  });
 }
 
 function renderAreas() {
@@ -594,45 +658,40 @@ function renderAreas() {
 
   areas.value.forEach((area) => {
     try {
-      const geojson =
+      let geojson =
         typeof area.geojson === "string"
           ? JSON.parse(area.geojson)
           : area.geojson;
 
+      const color = area.cor_exibicao || "#FF0000";
+
+      // Verificar se é um Feature ou geometry direta
+      const geometry = geojson.geometry || geojson;
+
+      // Se for um Point, não renderizar como polígono (é um fallback)
+      if (geometry.type === "Point") {
+        // Criar um marcador para pontos
+        const coords = geometry.coordinates;
+        const layer = L.marker([coords[1], coords[0]])
+          .bindPopup(createPopupContent(area, color))
+          .on("click", () => selectArea(area));
+
+        areaLayers.value[area.id] = layer;
+        layer.addTo(map.value);
+        return;
+      }
+
+      // Para polígonos e outras geometrias
       const layer = L.geoJSON(geojson, {
         style: {
-          color: area.cor_exibicao || "#FF0000",
-          weight: 2,
-          fillOpacity: 0.3,
+          color: color,
+          weight: 3,
+          fillColor: color,
+          fillOpacity: 0.4,
+          opacity: 1,
         },
       })
-        .bindPopup(
-          `
-        <div style="min-width: 200px;">
-          <h4 style="margin: 0 0 8px 0; color: #0f172a;">${area.nome}</h4>
-          <p style="margin: 4px 0; color: #475569;"><strong>Tipo:</strong> ${getTypeLabel(
-            area.tipo,
-          )}</p>
-          ${
-            area.descricao
-              ? `<p style="margin: 4px 0; color: #475569;">${area.descricao}</p>`
-              : ""
-          }
-          <div style="margin-top: 12px; display: flex; gap: 8px;">
-            <button onclick="window.editAreaFromMap(${
-              area.id
-            })" style="flex: 1; padding: 6px 12px; background: var(--color-primary, #6366f1); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem;">
-              Editar
-            </button>
-            <button onclick="window.deleteAreaFromMap(${
-              area.id
-            })" style="flex: 1; padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem;">
-              Excluir
-            </button>
-          </div>
-        </div>
-      `,
-        )
+        .bindPopup(createPopupContent(area, color))
         .on("click", () => {
           selectArea(area);
         });
@@ -642,8 +701,38 @@ function renderAreas() {
       layer.addTo(map.value);
     } catch (error) {
       console.error("Erro ao renderizar área:", area.nome, error);
+      toast.error(`Erro ao renderizar área "${area.nome}"`);
     }
   });
+}
+
+function createPopupContent(area, color) {
+  return `
+    <div style="min-width: 200px;">
+      <h4 style="margin: 0 0 8px 0; color: #0f172a;">${area.nome}</h4>
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+        <div style="width: 20px; height: 20px; background: ${color}; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></div>
+        <span style="color: #475569;"><strong>Tipo:</strong> ${getTypeLabel(area.tipo)}</span>
+      </div>
+      ${
+        area.descricao
+          ? `<p style="margin: 4px 0; color: #475569;">${area.descricao}</p>`
+          : ""
+      }
+      <div style="margin-top: 12px; display: flex; gap: 8px;">
+        <button onclick="window.editAreaFromMap(${
+          area.id
+        })" style="flex: 1; padding: 6px 12px; background: var(--color-primary, #6366f1); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem;">
+          ✏️ Editar
+        </button>
+        <button onclick="window.deleteAreaFromMap(${
+          area.id
+        })" style="flex: 1; padding: 6px 12px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.875rem;">
+          🗑️ Excluir
+        </button>
+      </div>
+    </div>
+  `;
 }
 
 // Expose functions to global scope for popup buttons
@@ -812,54 +901,10 @@ function closeCreateAreaModal() {
   clearDrawing();
 }
 
-function enableDrawPolygon() {
-  if (!drawControl.value) return;
-  // Desativar modo de elevação se estiver ativo
-  if (elevationMode.value) {
-    toggleElevationMode();
-  }
-  new L.Draw.Polygon(map.value, {
-    allowIntersection: false,
-    showArea: true,
-    shapeOptions: {
-      color: "#6366f1",
-      weight: 2,
-      fillOpacity: 0.3,
-    },
-  }).enable();
-}
-
-function enableDrawRectangle() {
-  if (!drawControl.value) return;
-  // Desativar modo de elevação se estiver ativo
-  if (elevationMode.value) {
-    toggleElevationMode();
-  }
-  new L.Draw.Rectangle(map.value, {
-    shapeOptions: {
-      color: "#6366f1",
-      weight: 2,
-      fillOpacity: 0.3,
-    },
-  }).enable();
-} // Desativar modo de elevação se estiver ativo
-if (elevationMode.value) {
-  toggleElevationMode();
-}
-
-function enableDrawCircle() {
-  if (!drawControl.value) return;
-  new L.Draw.Circle(map.value, {
-    shapeOptions: {
-      color: "#6366f1",
-      weight: 2,
-      fillOpacity: 0.3,
-    },
-  }).enable();
-}
-
 function clearDrawing() {
-  drawnItems.value.clearLayers();
+  if (drawnItems.value) {
+    drawnItems.value.clearLayers();
+  }
   areaForm.value.geojson = null;
 }
 
@@ -1235,76 +1280,48 @@ async function handleElevationClick(e) {
   position: absolute;
   top: 1rem;
   right: 1rem;
-  z-index: 400;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  z-index: 1000;
 }
 
-.control-card {
-  background: var(--color-white);
+.floating-btn {
+  width: 48px;
+  height: 48px;
+  background: white;
+  border: none;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  padding: 1rem;
-  min-width: 200px;
-
-  .control-header {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    font-weight: 500;
-    color: var(--color-dark);
-  }
-}
-
-.control-tools {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
-}
-
-.tool-btn {
-  padding: 0.75rem;
-  border: 1px solid var(--color-gray-light);
-  background: var(--color-white);
-  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all var(--transition-base);
+  color: var(--color-dark);
 
   &:hover {
-    background: var(--color-light);
-    border-color: var(--color-primary);
-
-    svg {
-      color: var(--color-primary);
-    }
-  }
-
-  &-danger:hover {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: var(--color-danger);
-
-    svg {
-      color: var(--color-danger);
-    }
-  }
-
-  &-active {
     background: var(--color-primary);
-    border-color: var(--color-primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+  }
 
-    svg {
+  &.active {
+    background: var(--color-primary);
+    color: white;
+    box-shadow: var(--shadow-xl);
+  }
+
+  &.floating-btn-danger {
+    &:hover {
+      background: var(--color-danger);
       color: white;
     }
+  }
 
-    &:hover {
-      background: var(--color-primary-dark);
-      border-color: var(--color-primary-dark);
-    }
+  svg {
+    pointer-events: none;
   }
 }
 

@@ -91,7 +91,37 @@ php artisan migrate --seed
 php -S localhost:8000 -t public
 ```
 
-## 🗄️ Migrações de Banco de Dados
+## � Sistema de Filas (Queue System)
+
+O projeto implementa um **sistema de filas robusto** para processar tarefas assíncronas:
+
+- ✅ **Processamento em background** de tarefas pesadas
+- ✅ **2 workers automáticos** via Supervisor
+- ✅ **Retry automático** em caso de falha
+- ✅ **APIs prontas** para gerenciar filas
+
+**Jobs disponíveis:**
+
+- `ProcessParecerJob` - Processar pareceres com validações pesadas
+- `SendEmailNotificationJob` - Enviar emails assíncronos
+- `GenerateReportJob` - Gerar relatórios em background
+- `ValidateCoordinatesJob` - Validar coordenadas com GPXz.io API 🌍
+
+**Endpoints:**
+
+```bash
+POST /api/queue/process-parecer      # Adicionar parecer à fila
+POST /api/queue/send-email           # Enviar email assíncrono
+POST /api/queue/generate-report      # Gerar relatório
+POST /api/queue/batch-process        # Processar múltiplos em lote
+POST /api/queue/validate-coordinates # Validar coordenadas geográficas
+GET  /api/queue/stats                # Estatísticas da fila
+```
+
+📖 **[Documentação Completa do Sistema de Filas](docs/QUEUE_SYSTEM.md)**  
+🌍 **[Integração GPXz.io - Validação de Coordenadas](docs/GPXZ_INTEGRATION.md)**
+
+## �🗄️ Migrações de Banco de Dados
 
 O sistema utiliza migrations do Laravel para gerenciar o schema do banco:
 
@@ -122,6 +152,14 @@ php artisan migrate:fresh --seed
 **pareceres**
 
 - id, user_id, area_id, titulo, descricao, status, latitude, longitude, observacoes, timestamps
+
+**jobs** (Sistema de Filas)
+
+- id, queue, payload, attempts, reserved_at, available_at, created_at
+
+**failed_jobs** (Jobs Falhados)
+
+- id, uuid, connection, queue, payload, exception, failed_at
 
 ## 📡 API Endpoints
 
